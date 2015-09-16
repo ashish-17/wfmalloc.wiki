@@ -8,7 +8,7 @@
 
 **Maximizing Error Detection:** Allocators should provide some means for detecting corruption due to overwriting memory, multiple frees, and so on.
 
-##Some trade-offs and compromises
+###Some trade-offs and compromises
 
 1. Accommodating worst-case alignment requirements increases wastage by forcing the allocator to skip over bytes in order to align chunks.
 
