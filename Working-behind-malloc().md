@@ -47,7 +47,3 @@ Rather than coalescing freed chunks, leave them at their current sizes in hopes 
 **Preallocation**
 
 Rather than splitting out new chunks one-by one, pre-split many at once. This is normally faster than doing it one-at-a-time.
-
-**Resources:**
-
-1. <http://g.oswego.edu/dl/html/malloc.html>
