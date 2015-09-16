@@ -1,1 +1,0 @@
-Here goes the analysis of malloc()
