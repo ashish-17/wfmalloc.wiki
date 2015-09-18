@@ -47,3 +47,9 @@ Rather than coalescing freed chunks, leave them at their current sizes in hopes 
 **Preallocation**
 
 Rather than splitting out new chunks one-by one, pre-split many at once. This is normally faster than doing it one-at-a-time.
+
+##Some important re-usable code blocks
+
+1. Find page size.
+2. Malloc alignment.
+3. Binning (Doubly link list for small bins + Trie for larger ones)
