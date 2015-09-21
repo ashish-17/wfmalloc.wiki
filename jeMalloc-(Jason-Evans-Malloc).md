@@ -32,3 +32,8 @@ _Runs can be repeatedly split in half to as small as one page, but can only be c
 Application threads are assigned arenas in round-robin fashion upon first allocating a small/large object. Arenas are completely independent of each other. They maintain their own chunks, from which they carve page runs for small/large objects. Freed memory is always returned to the arena from which it came, regardless of which thread performs the deallocation.
 
 ![Image](https://scontent-lga1-1.xx.fbcdn.net/hphotos-xaf1/v/t1.0-9/168744_490348332199_5569868_n.jpg?oh=9d14adf02ba9f3e242f5189b7ea82b96&oe=569D5C1D)
+
+Each arena chunk contains metadata (primarily a page map), followed by one or more page runs. Small objects are grouped together, with additional metadata at the start of each page run, whereas large objects are independent of each other, and their metadata reside entirely in the arena chunk header. Each arena tracks non-full small object page runs via red-black trees (one for each size class), and always services allocation requests using the non-full run with the lowest address for that size class. Each arena tracks available page runs via two red-black trees — one for clean/untouched page runs, and one for dirty/touched page runs. Page runs are preferentially allocated from the dirty tree, using lowest best fit.
+
+- Each thread also maintains a cache. First check the cache and then go to the arena. Caches are thread local, thus no synchronization but arenas require either bin locking or full arena locking.
+- Cached objects that go unused for one or more Garbage collection passes are progressively flushed to their respective arenas using an exponential decay approach.
