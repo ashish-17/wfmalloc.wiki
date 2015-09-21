@@ -10,13 +10,12 @@ Allocator performance is typically measured via some combination of application 
 We should  make a table and write in one two lines as to how different allocators handle these scenarios.
 
 # Link to the documentation
-[http://www.canonware.com/jemalloc/](http://www.canonware.com/jemalloc/)
-
+[http://www.canonware.com/jemalloc/](http://www.canonware.com/jemalloc/)  
 [https://www.facebook.com/notes/facebook-engineering/scalable-memory-allocation-using-jemalloc/480222803919](https://www.facebook.com/notes/facebook-engineering/scalable-memory-allocation-using-jemalloc/480222803919)
 
 # Algorithm and Data Structures
 They have **arenas** which _depend_ on the number of processors.
-1. **Single processor** - 1 arena
+1. **Single processor** - 1 arena  
 2. **Multiple processor** - 4 x number of processors
 
 **One thread is mapped to multiple arenas**. There is no one to one correspondence -- jemalloc uses multiple arenas, but uses a more reliable mechanism than hashing for assignment of threads to arenas. Rather than hashing the thread’s unique identifier, the arena is chosen in round-robin fashion, such that arenas. are guaranteed to all have had approximately the same number of threads assigned to them. Reliable pseudo-random hashing of thread identifiers (in practice, the identifiers are pointers) is notoriously difficult, which is what eventually motivated this approach. It is still possible for threads to contend with each other for a particular arena, but on average, it is not possible to do initial assignments any better than round-robin assignment. Dynamic re-balancing could potentially decrease contention, but the necessary bookkeeping would be costly, and would rarely be sufficiently beneficial to warrant the overhead.
