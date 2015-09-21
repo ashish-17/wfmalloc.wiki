@@ -38,3 +38,9 @@ Each arena chunk contains metadata (primarily a page map), followed by one or mo
 
 - Each thread also maintains a cache. First check the cache and then go to the arena. Caches are thread local, thus no synchronization but arenas require either bin locking or full arena locking.
 - Cached objects that go unused for one or more Garbage collection passes are progressively flushed to their respective arenas using an exponential decay approach.
+
+![Image](https://scontent-lga1-1.xx.fbcdn.net/hphotos-ash2/v/t1.0-9/167209_490348547199_7377432_n.jpg?oh=5ef147fdb561769593fc0d717977bcaa&oe=569A5C45)
+
+# Questions
+1. When do we get more from OS
+2. How do blocks know which arena to return back on deallocation
