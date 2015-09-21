@@ -11,6 +11,7 @@ We should  make a table and write in one two lines as to how different allocator
 
 # Link to the documentation
 [http://www.canonware.com/jemalloc/](http://www.canonware.com/jemalloc/)
+[https://www.facebook.com/notes/facebook-engineering/scalable-memory-allocation-using-jemalloc/480222803919](https://www.facebook.com/notes/facebook-engineering/scalable-memory-allocation-using-jemalloc/480222803919)
 
 # Algorithm and Data Structures
 They have **arenas** which _depend_ on the number of processors.
