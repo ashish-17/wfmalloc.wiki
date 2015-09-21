@@ -20,10 +20,10 @@ They have **arenas** which _depend_ on the number of processors.
 
 **One thread is mapped to multiple arenas**. There is no one to one correspondence -- jemalloc uses multiple arenas, but uses a more reliable mechanism than hashing for assignment of threads to arenas. Rather than hashing the thread’s unique identifier, the arena is chosen in round-robin fashion, such that arenas. are guaranteed to all have had approximately the same number of threads assigned to them. Reliable pseudo-random hashing of thread identifiers (in practice, the identifiers are pointers) is notoriously difficult, which is what eventually motivated this approach. It is still possible for threads to contend with each other for a particular arena, but on average, it is not possible to do initial assignments any better than round-robin assignment. Dynamic re-balancing could potentially decrease contention, but the necessary bookkeeping would be costly, and would rarely be sufficiently beneficial to warrant the overhead.
 
-- Arenas have chunks which are which are generally of size 4GiB.
+- Arenas have chunks which have page runs which are generally of size of multiples of 4GiB.
 - There are three **major** size classes:
 
-1. **small** : [8], [16, 32, 48, ..., 128], [192, 256, 320, ..., 512], [768, 1024, 1280, ..., 3840] : uses binary buddy algorithm for carving chunks out of page runs.
+1. **small** : [8], [16, 32, 48, ..., 128], [192, 256, 320, ..., 512], [768, 1024, 1280, ..., 3840] : uses binary buddy algorithm for carving blocks out of page runs. (see para after the image)
 2. **large** : [4 KiB, 8 KiB, 12 KiB, ..., 4072 KiB] : also uses binary buddy algorithm for carving chunks out of the page runs.
 _Runs can be repeatedly split in half to as small as one page, but can only be coalesced in ways that reverse the splitting process. Information about the states of the runs is stored as a page map at the beginning of each chunk._
 3. **huge** : [4 MiB, 8 MiB, 12 MiB, ...] : if size(requested) > 1/2 size(chunk), use dedicated allocation (which means do not go to arenas and stuff). Metadata about huge allocations are stored in a single red-black tree. Since most applications create few if any huge allocations, using a single tree is not a scalability issue.
