@@ -53,3 +53,11 @@ Rather than splitting out new chunks one-by one, pre-split many at once. This is
 1. Find page size.
 2. Malloc alignment.
 3. Binning (Doubly link list for small bins + Trie for larger ones)
+
+##Code Analysis
+
+1. structure malloc_state stores all the data pertaining to malloc.
+2. Number of small bins = NSMALLBINS = 32 each at a distance of 8 bytes
+3. Number of large bins or Tree bins = 32 ranging from 2^8 to 2^(8+16)
+4. There are 2 bin maps (basically 2 bool arrays with indices from 0 - 31 corresponding to bins). The bit values in these indices signify if the bin is empty. One bin map for small bins and other for large bins.
+  
