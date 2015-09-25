@@ -48,6 +48,12 @@ Rather than coalescing freed chunks, leave them at their current sizes in hopes 
 
 Rather than splitting out new chunks one-by one, pre-split many at once. This is normally faster than doing it one-at-a-time.
 
+###Malloc multiheap
+
+The purpose of providing multiple-heap capability in the malloc subsystem is to improve the performance of threaded applications running on multiprocessor systems. When the malloc subsystem is limited to using a single heap, simultaneous memory-allocation requests received from threads running on separate processors are serialized. The malloc subsystem can therefore only service one thread at a time, resulting in a serious impact on multiprocessor system performance.
+
+With malloc multiheap capability enabled, the malloc subsystem creates a fixed number of heaps for its use. It will begin to use multiple heaps after the second thread is started (process becomes multithreaded). Each memory-allocation request will be serviced using one of the available heaps. The malloc subsystem can then process memory allocation requests in parallel, as long as the number of threads simultaneously requesting service is less than or equal to the number of heaps.
+
 ##Some important re-usable code blocks
 
 1. Find page size.
