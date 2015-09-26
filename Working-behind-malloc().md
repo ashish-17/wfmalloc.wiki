@@ -82,4 +82,6 @@ The address range specified must begin on a page boundary. Portions of the speci
 2. Number of small bins = NSMALLBINS = 32 each at a distance of 8 bytes
 3. Number of large bins or Tree bins = 32 ranging from 2^8 to 2^(8+16)
 4. There are 2 bin maps (basically 2 bool arrays with indices from 0 - 31 corresponding to bins). The bit values in these indices signify if the bin is empty. One bin map for small bins and other for large bins.
+5. The tend to use a function "__builtin_expect()" for conditional expressions inside a loop as it seems to be faster (because it provides branch prediction info to compiler).
+
   
