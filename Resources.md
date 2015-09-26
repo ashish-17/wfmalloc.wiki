@@ -7,3 +7,4 @@
 4. <https://en.wikipedia.org/wiki/Mmap>
 5. <https://en.wikipedia.org/wiki/Sbrk>
 6. <https://www-01.ibm.com/support/knowledgecenter/ssw_ibm_i_72/apis/munmap.htm>
+7. <http://stackoverflow.com/questions/7346929/why-do-we-use-builtin-expect-when-a-straightforward-way-is-to-use-if-else>
