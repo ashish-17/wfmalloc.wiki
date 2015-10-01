@@ -9,10 +9,6 @@
 * Unlike many other high performance allocators, Streamflow allows returning memory to the OS when the footprint of the application shrinks.
 * Streamflow is the first user-level memory allocator to control the layout of page blocks in physical memory, using superpages as the means to achieve contiguous allocation of each page block in physical memory. 
 
-# How to get rid of headers :
-
-Modern allocators tend to adopt segregated heaps because they en- able very fast allocation. Deallocation in segregated heap allocators is more intricate, because in order to comply with the semantics of free(), the allocator needs to be able to discover internally the size of each deallocated object, using the object pointer as its only input. Deallocation is simple if each object has a header pointing to the base of the heap segment from where the object was allocated. However, object headers introduce fragmentation, pollute caches, and eventually penalize codes with many small object allocations. Therefore, locality-conscious allocators such as PHKmalloc and Vam eliminate object headers entirely for small objects and use tables of free lists to manage released space in segregated heaps.
-
 # Design of Streamflow :  
 
 * All sorts of localities and low latency is accomplished via the use of a decoupled local heap architecture, the elimination of object headers, the careful layout of heaps in contiguously allocated physical memory and the exploitation of large pages (superpages).
@@ -35,4 +31,18 @@ Modern allocators tend to adopt segregated heaps because they en- able very fast
 
 # Design considerations for page blocks : 
 
-* 
+* each page block in Streamflow is large enough to accommodate 1024 objects, however minimum/maximum page block size limitations also apply.
+* Min page block size = 16KB
+* Max page block size = 256KB
+* Each page block has a **header** which is used for bookkeeping:
+  + Pointers for maintaing DLL
+  + Other pointers like pointer to list of free memory iside the page block (freed and unallocated), pointer to "remotely-freed" list
+  + owner thread id
+  + other book-keeping info such as the number of free blocks
+  + see fig 1.b
+
+ 
+# Headerless objects
+
+Object headers (to probably store number of bytes in the object -- to be used during free) introduce fragmentation, pollute caches, and eventually penalize codes with many small object allocations. Therefore, locality-conscious allocators such as PHKmalloc and Vam eliminate object headers entirely for small objects and use tables of free lists to manage released space in segregated heaps.  
+Streamflow eliminates headers from small objects using the BIBOP technique. We introduce a global table with one byte for each virtual memory page in the system. Accesses to the table can simply be indexed by the page starting address. A single bit of each table cell characterizes objects allocated in the specific page as small or large. If the object is small, the remaining 7 bits are used to encode the disposition—in pages—of the header of the parent page block. This encoding is sufficient for realistic page block sizes (up to 512 KB, considering a page size of 4 KB). As soon as the header of the parent page block is available, the memory manager has all the necessary information to proceed with the deallocation. In a 32- bit address space 1 MB is enough for the BIBOP table (768 KB in Linux, since 25% of the virtual address space is reserved for kernel memory). In 64-bit address spaces, multilevel trees or tries can be used instead, to encode information only for the segments of the address space that are actually used by the application. 
