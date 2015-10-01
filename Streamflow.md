@@ -57,4 +57,25 @@ Streamflow eliminates headers from small objects using the BIBOP technique. We i
 * If the page owned by freeing thread, put the block in the "free" list (using no synchronisation) or else in the "remotely-freed" list (using CAS).
 
 
-## Thread Termination :+1: 
+## Thread Termination : 
+* The page block owned by the terminating thread can not be returned to the OS (or else seg fault might occur) since some threads might still be holding references to some of the blocks inside those page blocks (due to producer consumer). Thus, somehow ensure that those page blocks are adopted by other threads.
+* One policy of adoption can be -- The first thread to add the block to the remotely-free list can adopt it (by setting the id in the page block header to its own id).
+
+## Page block caching : 
+* Each thread maintains a cache.
+* When the allocator needs a new page block, it first checks a thread-local cache, then the global caches, and if no cached page blocks of the correct size are found, it passes a request on to the page manager. The local caches are synchronization-free LIFO lists, and the global cache is a lock-free LIFO list. The caching layer is the last level at which Streamflow applies lock-free, non-blocking synchronization.
+* Orphaned page blocks go to global lists from where they are adopted. 
+* Completely free page blocks on thread termination go to global lists.
+* Completely free page blocks from thread local caches go to global lists on overpopulation of local caches.
+* In implementations --
+  + number of page blocks in local cache = 1
+  + number of page blocks (other than orphans) in global cache = 0
+
+## Large object management : 
+* Size > 2MB
+* directly go to OS
+* BIBOP table is updated to indicate that the corresponding virtual pages accommodate a large object.
+* Object has header to indicate its size.
+
+## Page Manager : 
+ 
