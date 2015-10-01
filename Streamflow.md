@@ -13,7 +13,7 @@
 
 * All sorts of localities and low latency is accomplished via the use of a decoupled local heap architecture, the elimination of object headers, the careful layout of heaps in contiguously allocated physical memory and the exploitation of large pages (superpages).
 * It has two components : 
-  + Front end : which is a memory allocator which basically has per thread heaps to reduce thread contention.
+  + Front end : which is a memory allocator which basically has per thread heaps to reduce thread contention. Each thread also maintains **thread local caches**.
   + Back end : which is a locality conscious page manager. What this module does is that it allocates "superpages". A superpage is large chunk of memory which ensures that the page blocks given to threads are allocated contiguously in memory. The page manager allocates pages blocks within superpages to achieve contiguous layout of each page block in physical memory, thus reducing self-interference (within page blocks) and cross-interference (between page blocks) in the cache.
 
 # Front end : 
@@ -46,3 +46,15 @@
 
 Object headers (to probably store number of bytes in the object -- to be used during free) introduce fragmentation, pollute caches, and eventually penalize codes with many small object allocations. Therefore, locality-conscious allocators such as PHKmalloc and Vam eliminate object headers entirely for small objects and use tables of free lists to manage released space in segregated heaps.  
 Streamflow eliminates headers from small objects using the BIBOP technique. We introduce a global table with one byte for each virtual memory page in the system. Accesses to the table can simply be indexed by the page starting address. A single bit of each table cell characterizes objects allocated in the specific page as small or large. If the object is small, the remaining 7 bits are used to encode the disposition—in pages—of the header of the parent page block. This encoding is sufficient for realistic page block sizes (up to 512 KB, considering a page size of 4 KB). As soon as the header of the parent page block is available, the memory manager has all the necessary information to proceed with the deallocation. In a 32- bit address space 1 MB is enough for the BIBOP table (768 KB in Linux, since 25% of the virtual address space is reserved for kernel memory). In 64-bit address spaces, multilevel trees or tries can be used instead, to encode information only for the segments of the address space that are actually used by the application. 
+
+# Object allocation : 
+* it's simple. Get the block from corresponding size class.
+* If no space, look in the thread-local cache to get the page block.
+* If cache is also full, go to page manager.
+
+# Object deallocation :
+* Get the correct page block from the object pointer.
+* If the page owned by freeing thread, put the block in the "free" list (using no synchronisation) or else in the "remotely-freed" list (using CAS).
+
+
+ 
