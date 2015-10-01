@@ -13,4 +13,9 @@
 
 Modern allocators tend to adopt segregated heaps because they en- able very fast allocation. Deallocation in segregated heap allocators is more intricate, because in order to comply with the semantics of free(), the allocator needs to be able to discover internally the size of each deallocated object, using the object pointer as its only input. Deallocation is simple if each object has a header pointing to the base of the heap segment from where the object was allocated. However, object headers introduce fragmentation, pollute caches, and eventually penalize codes with many small object allocations. Therefore, locality-conscious allocators such as PHKmalloc and Vam eliminate object headers entirely for small objects and use tables of free lists to manage released space in segregated heaps.
 
- 
+ # Design of Streamflow :  
+
+* All sorts of localities and low latency is accomplished via the use of a decoupled local heap architecture, the elimination of object headers, the careful layout of heaps in contiguously allocated physical memory and the exploitation of large pages (superpages).
+* It has two components : 
+  + Front end : which is a memory allocator which basically has per thread heaps to reduce thread contention.
+  + Back end : which is a locality conscious page manager.
